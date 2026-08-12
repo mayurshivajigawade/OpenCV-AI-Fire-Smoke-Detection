@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अग्निनेत्र - AI Fire & Flame Detection System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>अग्निनेत्र</h2>
+                    <p>AI Fire Safety System</p>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="menu-group">
+                <span class="menu-label">INPUT SOURCE</span>
+                <button class="nav-btn active" data-source="image" id="nav-image">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Image File</span>
+                </button>
+                <button class="nav-btn" data-source="video" id="nav-video">
+                    <i class="fa-solid fa-film"></i>
+                    <span>Video File</span>
+                </button>
+                <button class="nav-btn" data-source="webcam" id="nav-webcam">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Live Webcam</span>
+                </button>
+            </div>
+
+            <hr class="divider">
+
+            <div class="settings-group">
+                <span class="menu-label">DETECTION SETTINGS</span>
+                <div class="setting-item">
+                    <label for="sensitivity-slider">
+                        <span>Sensitivity</span>
+                        <span id="sensitivity-value">50%</span>
+                    </label>
+                    <input type="range" id="sensitivity-slider" min="10" max="90" value="50" class="slider">
+                </div>
+                <div class="setting-item toggle-item">
+                    <span>Sound Alarm</span>
+                    <label class="switch">
+                        <input type="checkbox" id="alarm-toggle" checked>
+                        <span class="slider-toggle"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p><i class="fa-solid fa-microchip"></i> OpenCV • Flask • AI</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Alert Banner (Hidden by Default) -->
+            <div class="alert-banner hidden" id="fire-alert-banner">
+                <i class="fa-solid fa-triangle-exclamation pulse"></i>
+                <span>CRITICAL ALERT: Fire / Flame Detected in Stream!</span>
+            </div>
+
+            <!-- Top Header & Metrics Cards -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1><i class="fa-solid fa-shield-halved"></i> Safety Monitoring Dashboard</h1>
+                    <p>Real-time computer vision flame analysis and early hazard detection.</p>
+                </div>
+
+                <!-- Live Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card" id="status-card">
+                        <span class="metric-label">SYSTEM STATUS</span>
+                        <div class="metric-value badge-ready" id="metric-status">
+                            <span class="status-dot"></span> Ready
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">FLAMES DETECTED</span>
+                        <div class="metric-value" id="metric-flames">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">MAX CONFIDENCE</span>
+                        <div class="metric-value" id="metric-confidence">0.0%</div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">FRAME RATE</span>
+                        <div class="metric-value" id="metric-fps">-- FPS</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Workspace Views -->
+            <div class="workspace">
+                <!-- IMAGE TAB WORKSPACE -->
+                <section class="workspace-section active" id="workspace-image">
+                    <div class="section-header">
+                        <h2><i class="fa-regular fa-image"></i> Image Fire Detection</h2>
+                        <p>Upload an image to scan for fire or flame signatures.</p>
+                    </div>
+
+                    <div class="upload-container" id="image-dropzone">
+                        <input type="file" id="image-input" accept="image/*" class="file-input">
+                        <div class="upload-box">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse from computer (JPG, PNG, WEBP)</p>
+                            <button class="btn-primary" onclick="document.getElementById('image-input').click()">
+                                Select Image
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Image Result Display -->
+                    <div class="result-container hidden" id="image-result-wrapper">
+                        <div class="preview-header">
+                            <span>Analysis Output</span>
+                            <button class="btn-secondary" id="btn-reupload">
+                                <i class="fa-solid fa-rotate-left"></i> Upload Another
+                            </button>
+                        </div>
+                        <div class="image-preview-frame">
+                            <img id="image-result" src="" alt="Detection Output">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIDEO TAB WORKSPACE -->
+                <section class="workspace-section" id="workspace-video">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-film"></i> Video Stream Detection</h2>
+                        <p>Select a video file to analyze for fire hazards frame-by-frame.</p>
+                    </div>
+
+                    <div class="upload-container" id="video-dropzone">
+                        <input type="file" id="video-input" accept="video/*" class="file-input">
+                        <div class="upload-box">
+                            <i class="fa-solid fa-file-video upload-icon"></i>
+                            <h3>Upload Video File</h3>
+                            <p>Supports MP4, AVI, MOV formats</p>
+                            <button class="btn-primary" onclick="document.getElementById('video-input').click()">
+                                Select Video
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="video-workspace-grid hidden" id="video-workspace">
+                        <div class="video-box">
+                            <video id="video-element" controls width="100%"></video>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="video-canvas"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WEBCAM TAB WORKSPACE -->
+                <section class="workspace-section" id="workspace-webcam">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-video"></i> Live Camera Detection</h2>
+                        <p>Real-time webcam surveillance feed for automated fire detection.</p>
+                    </div>
+
+                    <div class="webcam-controls">
+                        <button class="btn-success" id="btn-start-webcam">
+                            <i class="fa-solid fa-play"></i> Start Camera Stream
+                        </button>
+                        <button class="btn-danger hidden" id="btn-stop-webcam">
+                            <i class="fa-solid fa-stop"></i> Stop Stream
+                        </button>
+                    </div>
+
+                    <div class="webcam-display-container">
+                        <div class="webcam-placeholder" id="webcam-placeholder">
+                            <i class="fa-solid fa-video-slash"></i>
+                            <p>Webcam is currently offline. Click "Start Camera Stream" to begin.</p>
+                        </div>
+                        <img id="webcam-stream" class="hidden" src="" alt="Webcam Feed">
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alarm Audio -->
+    <audio id="alarm-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
