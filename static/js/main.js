@@ -92,24 +92,91 @@ function processVideoFile(file) {
     }, 300);
 }
 
-// --- 5. WEBCAM STREAMING ---
-function startWebcam() {
-    const sensitivity = document.getElementById('sensitivity-slider').value / 100;
-    document.getElementById('webcam-stream').src = `/video_feed?sensitivity=${sensitivity}&t=${Date.now()}`;
-    document.getElementById('webcam-placeholder').classList.add('hidden');
-    document.getElementById('webcam-stream').classList.remove('hidden');
-    document.getElementById('btn-start-webcam').classList.add('hidden');
-    document.getElementById('btn-stop-webcam').classList.remove('hidden');
+// --- 5. WEBCAM STREAMING (BROWSER CAMERA) ---
+let webcamStream = null;
+let webcamTimer = null;
+let isProcessingWebcamFrame = false;
+
+async function startWebcam() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }
+        });
+        webcamStream = stream;
+        const video = document.getElementById('webcam-video');
+        video.srcObject = stream;
+        await video.play();
+
+        document.getElementById('webcam-placeholder').classList.add('hidden');
+        document.getElementById('webcam-stream').classList.remove('hidden');
+        document.getElementById('btn-start-webcam').classList.add('hidden');
+        document.getElementById('btn-stop-webcam').classList.remove('hidden');
+
+        if (webcamTimer) clearInterval(webcamTimer);
+
+        const canvas = document.getElementById('webcam-canvas');
+        const ctx = canvas.getContext('2d');
+
+        webcamTimer = setInterval(() => {
+            if (!webcamStream || video.paused || video.ended || isProcessingWebcamFrame) return;
+
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            isProcessingWebcamFrame = true;
+
+            canvas.toBlob(async (blob) => {
+                if (!blob || !webcamStream) {
+                    isProcessingWebcamFrame = false;
+                    return;
+                }
+                const sensitivity = document.getElementById('sensitivity-slider').value / 100;
+                const formData = new FormData();
+                formData.append('file', blob, 'webcam_frame.jpg');
+                formData.append('sensitivity', sensitivity);
+
+                try {
+                    const res = await fetch('/detect_video_frame', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.success && webcamStream) {
+                        document.getElementById('webcam-stream').src = data.image;
+                        updateMetrics(data.stats);
+                    }
+                } catch (err) {
+                    console.error("Webcam frame processing error:", err);
+                } finally {
+                    isProcessingWebcamFrame = false;
+                }
+            }, 'image/jpeg', 0.75);
+        }, 250);
+
+    } catch (err) {
+        alert("Unable to access browser camera. Please allow camera permissions in your browser.");
+        console.error("Browser camera error:", err);
+    }
 }
 
 function stopWebcam() {
+    if (webcamTimer) {
+        clearInterval(webcamTimer);
+        webcamTimer = null;
+    }
+
+    if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+    }
+
+    const video = document.getElementById('webcam-video');
+    if (video) video.srcObject = null;
+
     document.getElementById('webcam-stream').src = '';
     document.getElementById('webcam-stream').classList.add('hidden');
     document.getElementById('webcam-placeholder').classList.remove('hidden');
     document.getElementById('btn-stop-webcam').classList.add('hidden');
     document.getElementById('btn-start-webcam').classList.remove('hidden');
 
-    fetch('/stop_webcam', { method: 'POST' }).catch(() => {});
     updateMetrics({ flame_count: 0, max_confidence: 0, fire_detected: false });
 }
 

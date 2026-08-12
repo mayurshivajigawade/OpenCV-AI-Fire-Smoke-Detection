@@ -193,6 +193,9 @@
                             <i class="fa-solid fa-video-slash"></i>
                             <p>Webcam is currently offline. Click "Start Camera Stream" to begin.</p>
                         </div>
+                        <!-- Hidden video and canvas elements for capturing browser camera frames -->
+                        <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+                        <canvas id="webcam-canvas" style="display:none;"></canvas>
                         <img id="webcam-stream" class="hidden" src="" alt="Webcam Feed">
                     </div>
                 </section>

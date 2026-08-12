@@ -1,25 +1,11 @@
 import base64
+import os
 import cv2
 import numpy as np
-from flask import Flask, render_template, request, Response
+from flask import Flask, render_template, request
 from fire_detector import detect
 
 app = Flask(__name__)
-camera = None
-
-def get_camera():
-    """Opens webcam if not already open."""
-    global camera
-    if camera is None or not camera.isOpened():
-        camera = cv2.VideoCapture(0)
-    return camera
-
-def release_camera():
-    """Safely closes the webcam."""
-    global camera
-    if camera is not None:
-        camera.release()
-        camera = None
 
 def process_upload(file, sensitivity):
     """Helper: Reads uploaded image/frame, runs fire detection, and returns base64 image."""
@@ -55,7 +41,7 @@ def detect_image():
         return {'error': 'Invalid image file'}, 400
     return {'success': True, 'image': img_data, 'stats': stats}
 
-# 3. Video Frame Fire Detection
+# 3. Video Frame / Browser Webcam Detection
 @app.route('/detect_video_frame', methods=['POST'])
 def detect_video_frame():
     file = request.files.get('file')
@@ -66,31 +52,7 @@ def detect_video_frame():
         return {'error': 'Invalid video frame'}, 400
     return {'success': True, 'image': img_data, 'stats': stats}
 
-# 4. Live Webcam Stream Generator
-def stream_frames(sensitivity):
-    cam = get_camera()
-    while True:
-        success, frame = cam.read()
-        if not success:
-            break
-        processed, _ = detect(frame, sensitivity=sensitivity)
-        _, buffer = cv2.imencode('.jpg', processed)
-        yield (b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
-
-@app.route('/video_feed')
-def video_feed():
-    sensitivity = float(request.args.get('sensitivity', 0.5))
-    return Response(stream_frames(sensitivity), mimetype='multipart/x-mixed-replace; boundary=frame')
-
-# 5. Stop Webcam Stream
-@app.route('/stop_webcam', methods=['POST'])
-def stop_webcam():
-    release_camera()
-    return {'success': True}
-
 if __name__ == '__main__':
-    print("Fire Detection App running on http://127.0.0.1:5000")
-    app.run(debug=True)
-
-
-
+    port = int(os.environ.get('PORT', 5000))
+    print(f"Fire Detection App running on http://0.0.0.0:{port}")
+    app.run(host='0.0.0.0', port=port, debug=False)

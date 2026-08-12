@@ -87,6 +87,26 @@ http://127.0.0.1:5000
 
 ---
 
+## ☁️ Deploying on Render (Render.com)
+
+This application is fully optimized for cloud deployment on [Render](https://render.com).
+
+### Quick Deployment Steps:
+
+1. **Push Code to GitHub**: Make sure all changes (including `Procfile`, `render.yaml`, and `requirements.txt`) are committed and pushed to your repository.
+2. **Log in to Render**: Go to [dashboard.render.com](https://dashboard.render.com/) and click **New +** -> **Web Service**.
+3. **Connect Repository**: Select your GitHub repository.
+4. **Configure Settings**:
+   - **Name**: `opencv-fire-detection`
+   - **Environment**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `gunicorn app:app`
+5. **Deploy**: Click **Create Web Service**.
+
+> **Note on Live Camera**: The live camera uses the browser's native camera (`navigator.mediaDevices.getUserMedia`), enabling seamless live camera detection when deployed on Render!
+
+---
+
 ## 🛠️ Technology Stack
 
 - **Backend**: Python 3, Flask
