@@ -1,4 +1,4 @@
-# 🔥 PyroGuard - Real-Time AI Fire Detection System
+# 🔥अग्निनेत्र   - Real-Time AI Fire Detection System
 
 PyroGuard is a modern, lightweight, real-time computer vision application for detecting fire and flames across images, video files, and live webcam surveillance feeds.
 
@@ -8,7 +8,7 @@ Built using **OpenCV** and **Flask**, it features a sleek dark-mode glassmorphis
 
 ## 📸 Screenshots
 
-> *Add your project screenshots below by replacing the image paths:*
+> 
 
 ### 1. Dashboard Overview
 ![PyroGuard Dashboard](docs/screenshots/s1.png)
@@ -115,6 +115,3 @@ This application is fully optimized for cloud deployment on [Render](https://ren
 
 ---
 
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
