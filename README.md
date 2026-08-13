@@ -1,6 +1,6 @@
 # 🔥अग्निनेत्र   - Real-Time AI Fire Detection System
 
-PyroGuard is a modern, lightweight, real-time computer vision application for detecting fire and flames across images, video files, and live webcam surveillance feeds.
+अग्निनेत्र is a modern, lightweight, real-time computer vision application for detecting fire and flames across images, video files, and live webcam surveillance feeds.
 
 Built using **OpenCV** and **Flask**, it features a sleek dark-mode glassmorphism dashboard with real-time telemetry, visual bounding boxes, confidence scoring, and audible hazard alarms.
 
@@ -87,23 +87,12 @@ http://127.0.0.1:5000
 
 ---
 
-## ☁️ Deploying on Render (Render.com)
+## link
 
-This application is fully optimized for cloud deployment on [Render](https://render.com).
+This application is fully optimized for cloud deployment on [Render](https://opencv-ai-fire-smoke-detection-1.onrender.com).
 
-### Quick Deployment Steps:
 
-1. **Push Code to GitHub**: Make sure all changes (including `Procfile`, `render.yaml`, and `requirements.txt`) are committed and pushed to your repository.
-2. **Log in to Render**: Go to [dashboard.render.com](https://dashboard.render.com/) and click **New +** -> **Web Service**.
-3. **Connect Repository**: Select your GitHub repository.
-4. **Configure Settings**:
-   - **Name**: `opencv-fire-detection`
-   - **Environment**: `Python 3`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `gunicorn app:app`
-5. **Deploy**: Click **Create Web Service**.
 
-> **Note on Live Camera**: The live camera uses the browser's native camera (`navigator.mediaDevices.getUserMedia`), enabling seamless live camera detection when deployed on Render!
 
 ---
 
